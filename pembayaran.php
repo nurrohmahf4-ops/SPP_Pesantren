@@ -15,6 +15,7 @@ if ($_SESSION['role'] !== 'santri/walisantri') {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 // Fungsi kembali ke dashboard dengan pesan
 function kembali($pesan) {
     header("Location: dashboard.php?pesan=" . urlencode($pesan));
@@ -187,6 +188,8 @@ if (mysqli_stmt_execute($stmt)) {
 }
 ?>
 =======
+=======
+>>>>>>> 42e3463 (menambahkan kode baru agar data baru itu bisa diatas)
 // Data pengguna
 $nama = $_SESSION['nama_lengkap'];
 ?>
@@ -491,5 +494,9 @@ document.getElementById('metode_pembayaran').addEventListener('change', function
 </script>
 
 </body>
+<<<<<<< HEAD
 </html>
 >>>>>>> efea262210d52bdba5193072c9637685123d3e15
+=======
+</html>
+>>>>>>> 42e3463 (menambahkan kode baru agar data baru itu bisa diatas)

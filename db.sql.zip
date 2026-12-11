@@ -4,10 +4,14 @@
 --
 -- Host: 127.0.0.1:3306
 <<<<<<< HEAD
+<<<<<<< HEAD
 -- Generation Time: Nov 27, 2026 at 08:19 AM
 =======
 -- Generation Time: Nov 20, 2026 at 10:44 AM
 >>>>>>> efea262210d52bdba5193072c9637685123d3e15
+=======
+-- Generation Time: Nov 20, 2026 at 10:44 AM
+>>>>>>> 42e3463 (menambahkan kode baru agar data baru itu bisa diatas)
 -- Server version: 13.0.2-MariaDB
 -- PHP Version: 8.5.12
 
@@ -54,12 +58,18 @@ CREATE TABLE `rincian_pembayaran` (
   `id_pembayaran` int(11) NOT NULL,
   `jenis_biaya` varchar(100) NOT NULL,
 <<<<<<< HEAD
+<<<<<<< HEAD
   `jumlah_bulanan` int(12) NOT NULL,
 =======
   `jumlah_bulan` int(12) NOT NULL,
 >>>>>>> efea262210d52bdba5193072c9637685123d3e15
   `nominal_satuan` decimal(20,5) NOT NULL,
   `subtotal` decimal(20,5) NOT NULL,
+=======
+  `jumlah_bulan` int(12) NOT NULL,
+  `nominal_satuan` decimal(20,5) NOT NULL,
+  `subtotal` decimal(20,0) NOT NULL,
+>>>>>>> 42e3463 (menambahkan kode baru agar data baru itu bisa diatas)
   `catatan` text NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -102,11 +112,16 @@ ALTER TABLE `rincian_pembayaran`
 --
 ALTER TABLE `user`
 <<<<<<< HEAD
+<<<<<<< HEAD
   ADD PRIMARY KEY (`id`);
 =======
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `username` (`username`);
 >>>>>>> efea262210d52bdba5193072c9637685123d3e15
+=======
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `username` (`username`);
+>>>>>>> 42e3463 (menambahkan kode baru agar data baru itu bisa diatas)
 
 --
 -- AUTO_INCREMENT for dumped tables
@@ -114,14 +129,20 @@ ALTER TABLE `user`
 
 --
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
+=======
+>>>>>>> 42e3463 (menambahkan kode baru agar data baru itu bisa diatas)
 -- AUTO_INCREMENT for table `log_pembayaran`
 --
 ALTER TABLE `log_pembayaran`
   MODIFY `id_pembayaran` int(11) NOT NULL AUTO_INCREMENT;
 
 --
+<<<<<<< HEAD
 >>>>>>> efea262210d52bdba5193072c9637685123d3e15
+=======
+>>>>>>> 42e3463 (menambahkan kode baru agar data baru itu bisa diatas)
 -- AUTO_INCREMENT for table `rincian_pembayaran`
 --
 ALTER TABLE `rincian_pembayaran`
