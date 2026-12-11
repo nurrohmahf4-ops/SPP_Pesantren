@@ -1,51 +1,23 @@
 <?php
-<<<<<<< HEAD
-<<<<<<< HEAD
-// Memulai session dan memanggil konfigurasi database
-=======
->>>>>>> efea262210d52bdba5193072c9637685123d3e15
-=======
->>>>>>> 42e3463 (menambahkan kode baru agar data baru itu bisa diatas)
 session_start();
 require 'config.php';
 
 // Memeriksa apakah pengguna sudah login
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../login.php");
-<<<<<<< HEAD
-<<<<<<< HEAD
-    exit;
-=======
     exit();
->>>>>>> efea262210d52bdba5193072c9637685123d3e15
-=======
-    exit();
->>>>>>> 42e3463 (menambahkan kode baru agar data baru itu bisa diatas)
 }
 
 // Memeriksa hak akses pengguna
 if ($_SESSION['role'] !== 'santri/walisantri') {
     header("Location: ../login.php");
-<<<<<<< HEAD
-<<<<<<< HEAD
-    exit;
-=======
     exit();
->>>>>>> efea262210d52bdba5193072c9637685123d3e15
-=======
-    exit();
->>>>>>> 42e3463 (menambahkan kode baru agar data baru itu bisa diatas)
 }
 
 // Mengambil data session
 $id_user = (int) $_SESSION['user_id'];
 $nama = $_SESSION['nama_lengkap'];
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
-=======
->>>>>>> 42e3463 (menambahkan kode baru agar data baru itu bisa diatas)
 // Mengambil pesan notifikasi
 $pesan = $_GET['pesan'] ?? '';
 $pesan_sukses = $_SESSION['pesan-sukses'] ?? '';
@@ -55,19 +27,11 @@ $pesan_gagal = $_SESSION['pesan-gagal'] ?? '';
 unset($_SESSION['pesan-sukses']);
 unset($_SESSION['pesan-gagal']);
 
-<<<<<<< HEAD
->>>>>>> efea262210d52bdba5193072c9637685123d3e15
-// Mengambil data pembayaran berdasarkan pengguna
-$sql = "SELECT * FROM log_pembayaran
-        WHERE id_user = $id_user
-        ORDER BY tanggal_bayar DESC";
-=======
 // Mengambil data pembayaran berdasarkan pengguna
 // Pembayaran terbaru ditampilkan paling atas
 $sql = "SELECT * FROM log_pembayaran
         WHERE id_user = $id_user
         ORDER BY id_pembayaran DESC";
->>>>>>> 42e3463 (menambahkan kode baru agar data baru itu bisa diatas)
 
 $result = mysqli_query($koneksi, $sql);
 
@@ -101,15 +65,7 @@ if ($result) {
 
 // Fungsi format rupiah
 function rupiah($angka) {
-<<<<<<< HEAD
-<<<<<<< HEAD
-    return "Rp " . number_format($angka, 2, ',', '.');
-=======
     return "Rp " . number_format($angka, 0, ',', '.');
->>>>>>> efea262210d52bdba5193072c9637685123d3e15
-=======
-    return "Rp " . number_format($angka, 0, ',', '.');
->>>>>>> 42e3463 (menambahkan kode baru agar data baru itu bisa diatas)
 }
 
 // Fungsi keamanan
@@ -125,15 +81,7 @@ function aman($data) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-    <title>Dashboard - Aplikasi Pembayaran Pesantren</title>
-=======
     <title>Dashboard - Syahriah Pesantren</title>
->>>>>>> efea262210d52bdba5193072c9637685123d3e15
-=======
-    <title>Dashboard - Syahriah Pesantren</title>
->>>>>>> 42e3463 (menambahkan kode baru agar data baru itu bisa diatas)
 
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -178,28 +126,6 @@ function aman($data) {
             padding: 25px;
         }
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-        .card-statistik {
-            border: none;
-            border-radius: 12px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
-        }
-
-        .icon-box {
-            width: 50px;
-            height: 50px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 10px;
-            font-size: 23px;
-        }
-
-=======
->>>>>>> efea262210d52bdba5193072c9637685123d3e15
-=======
->>>>>>> 42e3463 (menambahkan kode baru agar data baru itu bisa diatas)
         .table-card {
             border: none;
             border-radius: 12px;
@@ -256,16 +182,8 @@ function aman($data) {
             <hr>
 
             <a href="logout.php"
-<<<<<<< HEAD
-<<<<<<< HEAD
-               onclick="return confirm('Yakin ingin keluar?')">
-=======
             class="nav-link d-flex align-items-center gap-3" 
               onclick="return confirm('Yakin ingin keluar?')">
->>>>>>> efea262210d52bdba5193072c9637685123d3e15
-=======
-               onclick="return confirm('Yakin ingin keluar?')">
->>>>>>> 42e3463 (menambahkan kode baru agar data baru itu bisa diatas)
                 <i class="bi bi-box-arrow-right me-2"></i>
                 Logout
             </a>
@@ -293,15 +211,6 @@ function aman($data) {
 
             </div>
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-            <!-- INFORMASI -->
-            <div class="alert alert-success">
-                <i class="bi bi-info-circle me-2"></i>
-                Selamat datang, <strong><?= aman($nama); ?></strong>.
-=======
-=======
->>>>>>> 42e3463 (menambahkan kode baru agar data baru itu bisa diatas)
             <!-- PESAN PEMBAYARAN -->
             <?php if (!empty($pesan)): ?>
 
@@ -363,10 +272,6 @@ function aman($data) {
                 Selamat datang,
                 <strong><?= aman($nama); ?></strong>.
 
-<<<<<<< HEAD
->>>>>>> efea262210d52bdba5193072c9637685123d3e15
-=======
->>>>>>> 42e3463 (menambahkan kode baru agar data baru itu bisa diatas)
                 Silakan periksa informasi pembayaran kamu.
             </div>
 
@@ -374,26 +279,12 @@ function aman($data) {
             <div class="card table-card">
 
                 <div class="card-header bg-white p-3">
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
 
->>>>>>> efea262210d52bdba5193072c9637685123d3e15
-=======
-
->>>>>>> 42e3463 (menambahkan kode baru agar data baru itu bisa diatas)
                     <h5 class="fw-bold mb-0">
                         <i class="bi bi-receipt text-success me-2"></i>
                         Riwayat Pembayaran Terbaru
                     </h5>
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
 
->>>>>>> efea262210d52bdba5193072c9637685123d3e15
-=======
-
->>>>>>> 42e3463 (menambahkan kode baru agar data baru itu bisa diatas)
                 </div>
 
                 <div class="card-body">
@@ -425,14 +316,7 @@ function aman($data) {
                                 <?php foreach (array_slice($data_pembayaran, 0, 5) as $data): ?>
 
                                     <tr>
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
 
->>>>>>> efea262210d52bdba5193072c9637685123d3e15
-=======
-
->>>>>>> 42e3463 (menambahkan kode baru agar data baru itu bisa diatas)
                                         <td><?= $no++; ?></td>
 
                                         <td>
@@ -480,15 +364,7 @@ function aman($data) {
 
                                             <?php elseif ($data['metode_pembayaran'] === 'tunai'): ?>
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-                                                -
-=======
                                                 <span class="text-muted">-</span>
->>>>>>> efea262210d52bdba5193072c9637685123d3e15
-=======
-                                                <span class="text-muted">-</span>
->>>>>>> 42e3463 (menambahkan kode baru agar data baru itu bisa diatas)
 
                                             <?php else: ?>
 
@@ -499,16 +375,6 @@ function aman($data) {
                                             <?php endif; ?>
                                         </td>
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-                                        <!-- STATUS -->
-                                        <td>
-                                            <?php if ($data['status'] == 'lunas'): ?>
-
-                                                <span class="badge bg-success">
-=======
-=======
->>>>>>> 42e3463 (menambahkan kode baru agar data baru itu bisa diatas)
                                         <!-- STATUS PEMBAYARAN -->
                                         <td>
 
@@ -516,10 +382,6 @@ function aman($data) {
 
                                                 <span class="badge bg-success">
                                                     <i class="bi bi-check-circle me-1"></i>
-<<<<<<< HEAD
->>>>>>> efea262210d52bdba5193072c9637685123d3e15
-=======
->>>>>>> 42e3463 (menambahkan kode baru agar data baru itu bisa diatas)
                                                     Lunas
                                                 </span>
 
@@ -529,23 +391,6 @@ function aman($data) {
                                                     Menunggu
                                                 </span>
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-                                            <?php else: ?>
-
-                                                <span class="badge bg-danger">
-                                                    Ditolak
-                                                </span>
-
-                                            <?php endif; ?>
-                                        </td>
-
-                                        <!-- AKSI -->
-                                        <td>
-                                            -
-=======
-=======
->>>>>>> 42e3463 (menambahkan kode baru agar data baru itu bisa diatas)
                                             <?php elseif ($data['status'] == 'ditolak'): ?>
 
                                                 <span class="badge bg-danger">
@@ -582,10 +427,6 @@ function aman($data) {
 
                                             </form>
 
-<<<<<<< HEAD
->>>>>>> efea262210d52bdba5193072c9637685123d3e15
-=======
->>>>>>> 42e3463 (menambahkan kode baru agar data baru itu bisa diatas)
                                         </td>
 
                                     </tr>
@@ -595,14 +436,6 @@ function aman($data) {
                             <?php else: ?>
 
                                 <tr>
-<<<<<<< HEAD
-<<<<<<< HEAD
-                                    <td colspan="9" class="text-center text-muted py-4">
-                                        <i class="bi bi-inbox fs-2 d-block mb-2"></i>
-                                        Belum ada data pembayaran.
-=======
-=======
->>>>>>> 42e3463 (menambahkan kode baru agar data baru itu bisa diatas)
                                     <td colspan="9"
                                         class="text-center text-muted py-4">
 
@@ -610,10 +443,6 @@ function aman($data) {
 
                                         Belum ada data pembayaran.
 
-<<<<<<< HEAD
->>>>>>> efea262210d52bdba5193072c9637685123d3e15
-=======
->>>>>>> 42e3463 (menambahkan kode baru agar data baru itu bisa diatas)
                                     </td>
                                 </tr>
 
@@ -625,14 +454,6 @@ function aman($data) {
 
                     </div>
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-                    <a href="riwayat-pembayaran.php" class="btn btn-success btn-sm">
-                        Lihat Semua Riwayat
-                        <i class="bi bi-arrow-right ms-1"></i>
-=======
-=======
->>>>>>> 42e3463 (menambahkan kode baru agar data baru itu bisa diatas)
                     <a href="riwayat-pembayaran.php"
                        class="btn btn-success btn-sm">
 
@@ -640,10 +461,6 @@ function aman($data) {
 
                         <i class="bi bi-arrow-right ms-1"></i>
 
-<<<<<<< HEAD
->>>>>>> efea262210d52bdba5193072c9637685123d3e15
-=======
->>>>>>> 42e3463 (menambahkan kode baru agar data baru itu bisa diatas)
                     </a>
 
                 </div>
