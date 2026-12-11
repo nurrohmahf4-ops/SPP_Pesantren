@@ -3,7 +3,11 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3306
+<<<<<<< HEAD
 -- Generation Time: Nov 27, 2026 at 08:19 AM
+=======
+-- Generation Time: Nov 20, 2026 at 10:44 AM
+>>>>>>> efea262210d52bdba5193072c9637685123d3e15
 -- Server version: 13.0.2-MariaDB
 -- PHP Version: 8.5.12
 
@@ -49,7 +53,11 @@ CREATE TABLE `rincian_pembayaran` (
   `id_rincian` int(11) NOT NULL,
   `id_pembayaran` int(11) NOT NULL,
   `jenis_biaya` varchar(100) NOT NULL,
+<<<<<<< HEAD
   `jumlah_bulanan` int(12) NOT NULL,
+=======
+  `jumlah_bulan` int(12) NOT NULL,
+>>>>>>> efea262210d52bdba5193072c9637685123d3e15
   `nominal_satuan` decimal(20,5) NOT NULL,
   `subtotal` decimal(20,5) NOT NULL,
   `catatan` text NOT NULL
@@ -93,13 +101,27 @@ ALTER TABLE `rincian_pembayaran`
 -- Indexes for table `user`
 --
 ALTER TABLE `user`
+<<<<<<< HEAD
   ADD PRIMARY KEY (`id`);
+=======
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `username` (`username`);
+>>>>>>> efea262210d52bdba5193072c9637685123d3e15
 
 --
 -- AUTO_INCREMENT for dumped tables
 --
 
 --
+<<<<<<< HEAD
+=======
+-- AUTO_INCREMENT for table `log_pembayaran`
+--
+ALTER TABLE `log_pembayaran`
+  MODIFY `id_pembayaran` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+>>>>>>> efea262210d52bdba5193072c9637685123d3e15
 -- AUTO_INCREMENT for table `rincian_pembayaran`
 --
 ALTER TABLE `rincian_pembayaran`

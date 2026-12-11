@@ -5,6 +5,7 @@ require 'config.php';
 $username = $_POST['username'];
 $password = $_POST['password'];
 
+<<<<<<< HEAD
 $query = "SELECT * FROM user WHERE username = ?";
 $stmt = mysqli_prepare($koneksi, $query);
 
@@ -21,6 +22,19 @@ if(mysqli_num_rows($result) === 1){
     if(password_verify($password, $user['password'])){
 
         // Password is correct, start session
+=======
+$query = "SELECT * FROM user WHERE username = '$username'";
+$result = mysqli_query($koneksi, $query);
+
+if (mysqli_num_rows($result) === 1) {
+
+    // User ditemukan, memeriksa password
+    $user = mysqli_fetch_assoc($result);
+
+    if (password_verify($password, $user['password'])) {
+
+        // Password benar, menyimpan session
+>>>>>>> efea262210d52bdba5193072c9637685123d3e15
         $_SESSION['username'] = $user['username'];
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['nama_lengkap'] = $user['nama_lengkap'];
@@ -28,17 +42,31 @@ if(mysqli_num_rows($result) === 1){
 
         $_SESSION['pesan-sukses'] = "Login berhasil. Selamat datang, " . $user['nama_lengkap'] . "!";
 
+<<<<<<< HEAD
         // Check user role
         $role = trim($user['role']);
 
         if($role === 'santri/walisantri'){
+=======
+        // Memeriksa role pengguna
+        if ($user['role'] === 'admin') {
+
+            header("Location: admin/dashboard.php");
+
+        } else if ($user['role'] === 'santri/walisantri') {
+>>>>>>> efea262210d52bdba5193072c9637685123d3e15
 
             header("Location: dashboard.php");
 
         } else {
 
+<<<<<<< HEAD
             // Unknown role
             $_SESSION['pesan-gagal'] = "Error: Unknown user role: " . $role;
+=======
+            // Role tidak dikenal
+            $_SESSION['pesan-gagal'] = "Role pengguna tidak dikenal.";
+>>>>>>> efea262210d52bdba5193072c9637685123d3e15
             header("Location: login.php");
         }
 
@@ -46,14 +74,20 @@ if(mysqli_num_rows($result) === 1){
 
     } else {
 
+<<<<<<< HEAD
         // Password incorrect
         $_SESSION['pesan-gagal'] = "Error: Invalid username or password.";
+=======
+        // Password salah
+        $_SESSION['pesan-gagal'] = "Username atau password salah.";
+>>>>>>> efea262210d52bdba5193072c9637685123d3e15
         header("Location: login.php");
         exit();
     }
 
 } else {
 
+<<<<<<< HEAD
     // User not found
     $_SESSION['pesan-gagal'] = "Error: Invalid username or password.";
     header("Location: login.php");
@@ -62,4 +96,11 @@ if(mysqli_num_rows($result) === 1){
 
 mysqli_stmt_close($stmt);
 mysqli_close($koneksi);
+=======
+    // Username tidak ditemukan
+    $_SESSION['pesan-gagal'] = "Username atau password salah.";
+    header("Location: login.php");
+    exit();
+}
+>>>>>>> efea262210d52bdba5193072c9637685123d3e15
 ?>

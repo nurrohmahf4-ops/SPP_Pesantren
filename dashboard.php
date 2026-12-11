@@ -1,24 +1,47 @@
 <?php
+<<<<<<< HEAD
 // Memulai session dan memanggil konfigurasi database
+=======
+>>>>>>> efea262210d52bdba5193072c9637685123d3e15
 session_start();
 require 'config.php';
 
 // Memeriksa apakah pengguna sudah login
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../login.php");
+<<<<<<< HEAD
     exit;
+=======
+    exit();
+>>>>>>> efea262210d52bdba5193072c9637685123d3e15
 }
 
 // Memeriksa hak akses pengguna
 if ($_SESSION['role'] !== 'santri/walisantri') {
     header("Location: ../login.php");
+<<<<<<< HEAD
     exit;
+=======
+    exit();
+>>>>>>> efea262210d52bdba5193072c9637685123d3e15
 }
 
 // Mengambil data session
 $id_user = (int) $_SESSION['user_id'];
 $nama = $_SESSION['nama_lengkap'];
 
+<<<<<<< HEAD
+=======
+// Mengambil pesan notifikasi
+$pesan = $_GET['pesan'] ?? '';
+$pesan_sukses = $_SESSION['pesan-sukses'] ?? '';
+$pesan_gagal = $_SESSION['pesan-gagal'] ?? '';
+
+// Menghapus pesan session setelah dibaca
+unset($_SESSION['pesan-sukses']);
+unset($_SESSION['pesan-gagal']);
+
+>>>>>>> efea262210d52bdba5193072c9637685123d3e15
 // Mengambil data pembayaran berdasarkan pengguna
 $sql = "SELECT * FROM log_pembayaran
         WHERE id_user = $id_user
@@ -56,7 +79,11 @@ if ($result) {
 
 // Fungsi format rupiah
 function rupiah($angka) {
+<<<<<<< HEAD
     return "Rp " . number_format($angka, 2, ',', '.');
+=======
+    return "Rp " . number_format($angka, 0, ',', '.');
+>>>>>>> efea262210d52bdba5193072c9637685123d3e15
 }
 
 // Fungsi keamanan
@@ -72,7 +99,11 @@ function aman($data) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+<<<<<<< HEAD
     <title>Dashboard - Aplikasi Pembayaran Pesantren</title>
+=======
+    <title>Dashboard - Syahriah Pesantren</title>
+>>>>>>> efea262210d52bdba5193072c9637685123d3e15
 
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -117,6 +148,7 @@ function aman($data) {
             padding: 25px;
         }
 
+<<<<<<< HEAD
         .card-statistik {
             border: none;
             border-radius: 12px;
@@ -133,6 +165,8 @@ function aman($data) {
             font-size: 23px;
         }
 
+=======
+>>>>>>> efea262210d52bdba5193072c9637685123d3e15
         .table-card {
             border: none;
             border-radius: 12px;
@@ -189,7 +223,12 @@ function aman($data) {
             <hr>
 
             <a href="logout.php"
+<<<<<<< HEAD
                onclick="return confirm('Yakin ingin keluar?')">
+=======
+            class="nav-link d-flex align-items-center gap-3" 
+              onclick="return confirm('Yakin ingin keluar?')">
+>>>>>>> efea262210d52bdba5193072c9637685123d3e15
                 <i class="bi bi-box-arrow-right me-2"></i>
                 Logout
             </a>
@@ -217,10 +256,74 @@ function aman($data) {
 
             </div>
 
+<<<<<<< HEAD
             <!-- INFORMASI -->
             <div class="alert alert-success">
                 <i class="bi bi-info-circle me-2"></i>
                 Selamat datang, <strong><?= aman($nama); ?></strong>.
+=======
+            <!-- PESAN PEMBAYARAN -->
+            <?php if (!empty($pesan)): ?>
+
+                <div class="alert alert-success alert-dismissible fade show"
+                     role="alert">
+
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    <strong><?= aman($pesan); ?></strong>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert">
+                    </button>
+
+                </div>
+
+            <?php endif; ?>
+
+            <!-- PESAN BERHASIL -->
+            <?php if (!empty($pesan_sukses)): ?>
+
+                <div class="alert alert-success alert-dismissible fade show"
+                     role="alert">
+
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    <?= aman($pesan_sukses); ?>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert">
+                    </button>
+
+                </div>
+
+            <?php endif; ?>
+
+            <!-- PESAN GAGAL -->
+            <?php if (!empty($pesan_gagal)): ?>
+
+                <div class="alert alert-danger alert-dismissible fade show"
+                     role="alert">
+
+                    <i class="bi bi-exclamation-circle-fill me-2"></i>
+                    <?= aman($pesan_gagal); ?>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert">
+                    </button>
+
+                </div>
+
+            <?php endif; ?>
+
+            <!-- INFORMASI -->
+            <div class="alert alert-success">
+                <i class="bi bi-info-circle me-2"></i>
+
+                Selamat datang,
+                <strong><?= aman($nama); ?></strong>.
+
+>>>>>>> efea262210d52bdba5193072c9637685123d3e15
                 Silakan periksa informasi pembayaran kamu.
             </div>
 
@@ -228,10 +331,18 @@ function aman($data) {
             <div class="card table-card">
 
                 <div class="card-header bg-white p-3">
+<<<<<<< HEAD
+=======
+
+>>>>>>> efea262210d52bdba5193072c9637685123d3e15
                     <h5 class="fw-bold mb-0">
                         <i class="bi bi-receipt text-success me-2"></i>
                         Riwayat Pembayaran Terbaru
                     </h5>
+<<<<<<< HEAD
+=======
+
+>>>>>>> efea262210d52bdba5193072c9637685123d3e15
                 </div>
 
                 <div class="card-body">
@@ -263,6 +374,10 @@ function aman($data) {
                                 <?php foreach (array_slice($data_pembayaran, 0, 5) as $data): ?>
 
                                     <tr>
+<<<<<<< HEAD
+=======
+
+>>>>>>> efea262210d52bdba5193072c9637685123d3e15
                                         <td><?= $no++; ?></td>
 
                                         <td>
@@ -310,7 +425,11 @@ function aman($data) {
 
                                             <?php elseif ($data['metode_pembayaran'] === 'tunai'): ?>
 
+<<<<<<< HEAD
                                                 -
+=======
+                                                <span class="text-muted">-</span>
+>>>>>>> efea262210d52bdba5193072c9637685123d3e15
 
                                             <?php else: ?>
 
@@ -321,11 +440,21 @@ function aman($data) {
                                             <?php endif; ?>
                                         </td>
 
+<<<<<<< HEAD
                                         <!-- STATUS -->
                                         <td>
                                             <?php if ($data['status'] == 'lunas'): ?>
 
                                                 <span class="badge bg-success">
+=======
+                                        <!-- STATUS PEMBAYARAN -->
+                                        <td>
+
+                                            <?php if ($data['status'] == 'lunas'): ?>
+
+                                                <span class="badge bg-success">
+                                                    <i class="bi bi-check-circle me-1"></i>
+>>>>>>> efea262210d52bdba5193072c9637685123d3e15
                                                     Lunas
                                                 </span>
 
@@ -335,6 +464,7 @@ function aman($data) {
                                                     Menunggu
                                                 </span>
 
+<<<<<<< HEAD
                                             <?php else: ?>
 
                                                 <span class="badge bg-danger">
@@ -347,6 +477,44 @@ function aman($data) {
                                         <!-- AKSI -->
                                         <td>
                                             -
+=======
+                                            <?php elseif ($data['status'] == 'ditolak'): ?>
+
+                                                <span class="badge bg-danger">
+                                                    <i class="bi bi-x-circle me-1"></i>
+                                                    Ditolak
+                                                </span>
+
+                                            <?php else: ?>
+
+                                                <span class="badge bg-secondary">
+                                                    <?= aman($data['status']); ?>
+                                                </span>
+
+                                            <?php endif; ?>
+
+                                        </td>
+
+                                        <!-- AKSI HAPUS -->
+                                        <td>
+
+                                            <form action="proses-hapus.php"
+                                                  method="POST"
+                                                  onsubmit="return confirm('Yakin ingin menghapus pembayaran ini?');">
+
+                                                <input type="hidden"
+                                                       name="id_pembayaran"
+                                                       value="<?= (int)$data['id_pembayaran']; ?>">
+
+                                                <button type="submit"
+                                                        class="btn btn-danger btn-sm">
+                                                    Hapus
+
+                                                </button>
+
+                                            </form>
+
+>>>>>>> efea262210d52bdba5193072c9637685123d3e15
                                         </td>
 
                                     </tr>
@@ -356,9 +524,19 @@ function aman($data) {
                             <?php else: ?>
 
                                 <tr>
+<<<<<<< HEAD
                                     <td colspan="9" class="text-center text-muted py-4">
                                         <i class="bi bi-inbox fs-2 d-block mb-2"></i>
                                         Belum ada data pembayaran.
+=======
+                                    <td colspan="9"
+                                        class="text-center text-muted py-4">
+
+                                        <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+
+                                        Belum ada data pembayaran.
+
+>>>>>>> efea262210d52bdba5193072c9637685123d3e15
                                     </td>
                                 </tr>
 
@@ -370,9 +548,19 @@ function aman($data) {
 
                     </div>
 
+<<<<<<< HEAD
                     <a href="riwayat-pembayaran.php" class="btn btn-success btn-sm">
                         Lihat Semua Riwayat
                         <i class="bi bi-arrow-right ms-1"></i>
+=======
+                    <a href="riwayat-pembayaran.php"
+                       class="btn btn-success btn-sm">
+
+                        Lihat Semua Riwayat
+
+                        <i class="bi bi-arrow-right ms-1"></i>
+
+>>>>>>> efea262210d52bdba5193072c9637685123d3e15
                     </a>
 
                 </div>
