@@ -3,12 +3,12 @@ session_start();
 require 'config.php';
 
 // Memeriksa apakah pengguna sudah login
-if (!isset($_SESSION['user_id'])) {
+if (!isset($_SESSION ['user_id'])) {
     header("Location: ../login.php");
     exit();
 }
 
-// Memeriksa hak akses pengguna
+// Memeriksa hak akses pengguna 
 if ($_SESSION['role'] !== 'santri/walisantri') {
     header("Location: ../login.php");
     exit();
