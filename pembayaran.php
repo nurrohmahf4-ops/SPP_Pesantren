@@ -232,41 +232,32 @@ $nama = $_SESSION['nama_lengkap'];
                                    required>
                         </div>
 
-                        <!-- Metode Pembayaran -->
-                        <div class="mb-3">
-                            <label class="form-label">Metode Pembayaran</label>
+                       <!-- Metode Pembayaran -->
+<div class="mb-3">
+    <label class="form-label">Metode Pembayaran</label>
 
-                            <select name="metode_pembayaran"
-                                    id="metode_pembayaran"
-                                    class="form-select"
-                                    required>
+    <input type="text"
+           name="metode_pembayaran"
+           class="form-control"
+           value="Transfer"
+           readonly>
+</div>
 
-                                <option value="">-- Pilih Metode Pembayaran --</option>
-                                <option value="tunai">Tunai</option>
-                                <option value="transfer">Transfer</option>
+<!-- Bukti Transfer -->
+<div class="mb-4">
+    <label class="form-label">Bukti Transfer</label>
 
-                            </select>
-                        </div>
+    <input type="file"
+           name="bukti_transfer"
+           id="bukti_transfer"
+           class="form-control"
+           accept=".jpg,.jpeg,.png"
+           required>
 
-                        <!-- Bukti Transfer -->
-                        <div class="mb-4"
-                             id="bukti-pembayaran"
-                             style="display: none;">
-
-                            <label class="form-label">Bukti Transfer</label>
-
-                            <input type="file"
-                                   name="bukti_transfer"
-                                   id="bukti_transfer"
-                                   class="form-control"
-                                   accept=".jpg,.jpeg,.png">
-
-                            <small class="text-muted">
-                                Format file JPG atau PNG, maksimal 2 MB.
-                            </small>
-
-                        </div>
-
+    <small class="text-muted">
+        Format JPG atau PNG, maksimal 2 MB.
+    </small>
+</div>
                         <!-- TOMBOL -->
                         <div class="d-flex gap-2">
 

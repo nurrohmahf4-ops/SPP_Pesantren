@@ -75,7 +75,9 @@ if (!$tanggal || $tanggal->format('Y-m-d') !== $tanggal_bayar) {
 }
 
 // Validasi metode pembayaran
-if (!in_array($metode_pembayaran, ['tunai', 'transfer'], true)) {
+$metode_pembayaran = strtolower(trim($metode_pembayaran));
+
+if ($metode_pembayaran !== 'transfer') {
     kembali("Metode pembayaran tidak valid.");
 }
 

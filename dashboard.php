@@ -108,6 +108,11 @@ if ($result) {
             'valid'
         ], true)) {
             $ringkasan_syahriah[$label_periode]['dibayar'] += $nominal;
+        } elseif ($data['status'] == 'menunggu') {
+            $total_menunggu++;
+ 
+        } elseif ($data['status'] == 'ditolak') {
+            $total_ditolak++;
         }
     }
 }
@@ -134,6 +139,7 @@ foreach ($ringkasan_syahriah as $label_periode => $info) {
     $ringkasan_syahriah[$label_periode]['status_kode'] = $status_kode;
 }
 ?>
+
 
 <!DOCTYPE html>
 <html lang="id">
@@ -480,10 +486,16 @@ foreach ($ringkasan_syahriah as $label_periode => $info) {
 
                                     $status_tampil = statusRiwayat($data['status'] ?? '');
 
-                                    $bukti = trim((string)($data['bukti_transfer'] ?? ''));
-                                    $lokasi_bukti = __DIR__ . '/' . ltrim($bukti, '/\\');
+                                    // Mengambil lokasi bukti transfer
+$bukti = trim((string)($data['bukti_transfer'] ?? ''));
 
-                                    $metode = strtolower(trim((string)($data['metode_pembayaran'] ?? '')));
+// Memeriksa lokasi file
+$lokasi_bukti = __DIR__ . '/' . $bukti;
+
+// Mengambil metode pembayaran
+$metode = strtolower(trim(
+    (string)($data['metode_pembayaran'] ?? '')
+));
                                     ?>
 
                                     <tr>
@@ -514,28 +526,32 @@ foreach ($ringkasan_syahriah as $label_periode => $info) {
                                             <?= ucfirst(aman($metode)); ?>
                                         </td>
 
-                                        <td>
-                                            <?php if (
-                                                $metode === 'transfer' &&
-                                                $bukti !== '' &&
-                                                strpos($bukti, 'uploads/') === 0 &&
-                                                is_file($lokasi_bukti)
-                                            ): ?>
+                                       
+<td>
+    <?php if (
+        $metode === 'transfer' &&
+        !empty($bukti) &&
+        is_file($lokasi_bukti)
+    ): ?>
 
-                                                <a href="<?= aman($bukti); ?>" target="_blank"
-                                                   title="Lihat bukti pembayaran">
+        <a href="<?= aman($bukti); ?>"
+           target="_blank"
+           title="Lihat bukti pembayaran">
 
-                                                    <img src="<?= aman($bukti); ?>"
-                                                         alt="Bukti pembayaran"
-                                                         class="bukti-gambar">
-                                                </a>
+            <img src="<?= aman($bukti); ?>"
+                 alt="Bukti Transfer"
+                 class="bukti-gambar">
+        </a>
 
-                                            <?php else: ?>
+    <?php else: ?>
 
-                                                <span class="text-muted">-</span>
+        <span class="text-danger">
+            Bukti tidak tersedia
+        </span>
 
-                                            <?php endif; ?>
-                                        </td>
+    <?php endif; ?>
+</td>
+
 
                                         <td>
                                             <span class="badge <?= $status_tampil['badge']; ?>">
