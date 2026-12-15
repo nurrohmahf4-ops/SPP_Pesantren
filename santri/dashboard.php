@@ -1,6 +1,6 @@
 <?php
 session_start();
-require 'config.php';
+require '../config.php';
 
 // Memeriksa login dan hak akses
 if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'santri/walisantri') {
@@ -253,7 +253,7 @@ foreach ($ringkasan_syahriah as $label_periode => $info) {
 
             <hr>
 
-            <a href="logout.php"
+            <a href="../logout.php"
                class="nav-link d-flex align-items-center gap-3"
                onclick="return confirm('Yakin ingin keluar?');">
 

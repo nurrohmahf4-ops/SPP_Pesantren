@@ -1,7 +1,7 @@
 
 <?php
 session_start();
-require 'config.php';
+require '../config.php';
 
 // Memeriksa login dan hak akses
 if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'santri/walisantri') {

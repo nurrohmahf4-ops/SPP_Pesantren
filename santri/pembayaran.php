@@ -1,6 +1,6 @@
 <?php
 session_start();
-require 'config.php';
+require '../config.php';
 
 // Memeriksa login
 if (!isset($_SESSION['user_id'])) {

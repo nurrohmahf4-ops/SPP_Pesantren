@@ -30,7 +30,7 @@ if (mysqli_num_rows($result) === 1) {
 
         } else if ($user['role'] === 'santri/walisantri') {
 
-            header("Location: dashboard.php");
+            header("Location: santri/dashboard.php");
 
         } else {
 
