@@ -2,153 +2,121 @@
 session_start();
 require '../config.php';
 
-// Memeriksa login dan hak akses
+// Memeriksa hak akses admin
 if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'admin') {
     header("Location: ../login.php");
     exit();
 }
 
-// Pengaturan
-$tagihan_bulanan = 2000000;
-$id_user = (int) $_SESSION['user_id'];
-$nama = $_SESSION['nama_lengkap'] ?? 'admin';
+$nama_admin = $_SESSION['nama_lengkap'] ?? 'Admin';
 
-// Notifikasi
-$pesan = $_GET['pesan'] ?? '';
-$pesan_sukses = $_SESSION['pesan-sukses'] ?? '';
-$pesan_gagal = $_SESSION['pesan-gagal'] ?? '';
-
-unset($_SESSION['pesan-sukses'], $_SESSION['pesan-gagal']);
+// Fungsi untuk mengamankan tampilan
+function amanDashboard($data) {
+    return htmlspecialchars((string) $data, ENT_QUOTES, 'UTF-8');
+}
 
 // Fungsi format rupiah
-function rupiah($angka)
-{
-    return "Rp " . number_format((float)$angka, 0, ',', '.');
+function rupiahDashboard($angka) {
+    return 'Rp ' . number_format((float) $angka, 0, ',', '.');
 }
 
-// Fungsi mengamankan output
-function aman($data)
-{
-    return htmlspecialchars((string)$data, ENT_QUOTES, 'UTF-8');
+
+// 1. MENGHITUNG TOTAL SANTRI
+
+$querySantri = mysqli_query(
+    $koneksi,
+    "SELECT COUNT(*) AS total
+     FROM user
+     WHERE role = 'santri/walisantri'"
+);
+
+if (!$querySantri) {
+    die("Gagal mengambil data santri: " . mysqli_error($koneksi));
 }
 
-// Mengubah status transaksi untuk ditampilkan di riwayat
-function statusRiwayat($status)
-{
-    $status = strtolower(trim((string)$status));
+$dataSantri = mysqli_fetch_assoc($querySantri);
+$totalSantri = $dataSantri['total'] ?? 0;
 
-    if ($status === 'menunggu') {
-        return [
-            'teks' => 'Menunggu',
-            'badge' => 'bg-warning text-dark'
-        ];
-    }
 
-    if ($status === 'ditolak') {
-        return [
-            'teks' => 'Ditolak',
-            'badge' => 'bg-danger'
-        ];
-    }
 
-    if (in_array($status, ['disetujui', 'lunas', 'nyicil', 'menyicil', 'valid'], true)) {
-        return [
-            'teks' => 'Disetujui',
-            'badge' => 'bg-success'
-        ];
-    }
+// 2. PEMBAYARAN YANG DISETUJUI
 
-    return [
-        'teks' => ucfirst($status),
-        'badge' => 'bg-secondary'
-    ];
+$queryDisetujui = mysqli_query(
+    $koneksi,
+    "SELECT
+        COUNT(*) AS jumlah,
+        COALESCE(SUM(jumlah_bayar), 0) AS nominal
+     FROM log_pembayaran
+     WHERE status = 'disetujui'"
+);
+
+if (!$queryDisetujui) {
+    die("Gagal mengambil pembayaran disetujui: " . mysqli_error($koneksi));
 }
 
-// Mengambil seluruh pembayaran milik santri
-$sql = "SELECT * FROM log_pembayaran
-        WHERE id_user = $id_user
-        ORDER BY id_pembayaran DESC";
+$dataDisetujui = mysqli_fetch_assoc($queryDisetujui);
+$totalDisetujui = $dataDisetujui['jumlah'] ?? 0;
+$nominalDisetujui = $dataDisetujui['nominal'] ?? 0;
 
-$result = mysqli_query($koneksi, $sql);
 
-$data_pembayaran = [];
-$ringkasan_syahriah = [];
 
-if ($result) {
-    while ($row = mysqli_fetch_assoc($result)) {
-        $data_pembayaran[] = $row;
+// 3. PEMBAYARAN MENUNGGU VERIFIKASI
 
-        $tahun = !empty($row['tanggal_bayar'])
-            ? date('Y', strtotime($row['tanggal_bayar']))
-            : date('Y');
+$queryMenunggu = mysqli_query(
+    $koneksi,
+    "SELECT COUNT(*) AS total
+     FROM log_pembayaran
+     WHERE status = 'menunggu'"
+);
 
-        $nama_periode = trim((string)($row['periode'] ?? ''));
-
-        $label_periode = $nama_periode !== ''
-            ? $nama_periode . ' ' . $tahun
-            : $tahun;
-
-        if (!isset($ringkasan_syahriah[$label_periode])) {
-            $ringkasan_syahriah[$label_periode] = [
-                'dibayar' => 0
-            ];
-        }
-
-        $status = strtolower(trim((string)($row['status'] ?? '')));
-        $nominal = (float)($row['jumlah_bayar'] ?? 0);
-
-        // Pembayaran menunggu dan disetujui tetap dihitung.
-        // Pembayaran ditolak tidak dihitung.
-        if (in_array($status, [
-            'menunggu',
-            'disetujui',
-            'lunas',
-            'nyicil',
-            'menyicil',
-            'valid'
-        ], true)) {
-            $ringkasan_syahriah[$label_periode]['dibayar'] += $nominal;
-        } elseif ($data['status'] == 'menunggu') {
-            $total_menunggu++;
- 
-        } elseif ($data['status'] == 'ditolak') {
-            $total_ditolak++;
-        }
-    }
+if (!$queryMenunggu) {
+    die("Gagal mengambil pembayaran menunggu: " . mysqli_error($koneksi));
 }
 
-// Menghitung kekurangan dan status pembayaran setiap periode
-foreach ($ringkasan_syahriah as $label_periode => $info) {
+$dataMenunggu = mysqli_fetch_assoc($queryMenunggu);
+$totalMenunggu = $dataMenunggu['total'] ?? 0;
 
-    $dibayar = $info['dibayar'];
-    $kekurangan = max(0, $tagihan_bulanan - $dibayar);
 
-    if ($dibayar >= $tagihan_bulanan) {
-        $status_teks = 'Lunas';
-        $status_kode = 'lunas';
-    } elseif ($dibayar > 0) {
-        $status_teks = 'Nyicil';
-        $status_kode = 'nyicil';
-    } else {
-        $status_teks = 'Belum Bayar';
-        $status_kode = 'belum_bayar';
-    }
 
-    $ringkasan_syahriah[$label_periode]['kekurangan'] = $kekurangan;
-    $ringkasan_syahriah[$label_periode]['status_teks'] = $status_teks;
-    $ringkasan_syahriah[$label_periode]['status_kode'] = $status_kode;
+// 4. PEMBAYARAN DITOLAK
+
+$queryDitolak = mysqli_query(
+    $koneksi,
+    "SELECT COUNT(*) AS total
+     FROM log_pembayaran
+     WHERE status = 'ditolak'"
+);
+
+if (!$queryDitolak) {
+    die("Gagal mengambil pembayaran ditolak: " . mysqli_error($koneksi));
 }
+
+$dataDitolak = mysqli_fetch_assoc($queryDitolak);
+$totalDitolak = $dataDitolak['total'] ?? 0;
+
+
+// 5. RIWAYAT PEMBAYARAN TERBARU
+$queryRiwayat = mysqli_query(
+    $koneksi,
+    "SELECT *
+     FROM log_pembayaran
+     ORDER BY id_pembayaran DESC
+     LIMIT 10"
+);
+
+if (!$queryRiwayat) {
+    die("Gagal mengambil riwayat pembayaran: " . mysqli_error($koneksi));
+}
+
 ?>
-
 
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Dashboard - Syahriah Pesantren</title>
+    <title>Dashboard Admin - Syahriah Pesantren</title>
 
     <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -163,25 +131,55 @@ foreach ($ringkasan_syahriah as $label_periode => $info) {
         body {
             background-color: #f5f7f6;
             font-family: Arial, sans-serif;
-        }
-
-        .sidebar {
-            min-height: 100vh;
-            background-color: #198754;
-            color: white;
+            margin: 0;
         }
 
         .sidebar h5 {
             font-weight: bold;
         }
 
+        /* SIDEBAR */
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background-color: #198754;
+            color: white;
+            padding: 25px 15px;
+            z-index: 1000;
+        }
+
+        .sidebar .logo {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .sidebar .logo i {
+            font-size: 45px;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .sidebar .logo h5 {
+            font-size: 17px;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .sidebar .logo small {
+            font-size: 12px;
+        }
+
         .sidebar a {
             display: block;
-            text-decoration: none;
             color: white;
+            text-decoration: none;
             padding: 12px 15px;
-            margin-bottom: 7px;
+            margin-bottom: 8px;
             border-radius: 8px;
+            transition: 0.2s;
         }
 
         .sidebar a:hover,
@@ -189,35 +187,141 @@ foreach ($ringkasan_syahriah as $label_periode => $info) {
             background-color: rgba(255, 255, 255, 0.2);
         }
 
+        .sidebar a i {
+            margin-right: 10px;
+            font-size: 18px;
+        }
+
+        /* KONTEN UTAMA */
         .content {
+            margin-left: 250px;
             padding: 25px;
         }
 
+        .header {
+            background-color: white;
+            padding: 18px 22px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .header h4 {
+            margin: 0;
+            font-weight: bold;
+            color: #000;
+        }
+
+        .header p {
+            margin: 5px 0 0;
+            color: #777;
+            font-size: 14px;
+        }
+
+        /* KARTU RINGKASAN */
         .card-box {
+            background-color: white;
             border: none;
             border-radius: 12px;
-            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+            padding: 20px;
+            height: 100%;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
         }
 
-        .table th,
+        .card-box .icon-box {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            font-size: 23px;
+            margin-bottom: 15px;
+        }
+
+        .card-box h6 {
+            color: #777;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .card-box h3 {
+            font-weight: bold;
+            margin: 0;
+            color: #333;
+        }
+
+        .card-box small {
+            color: #777;
+        }
+
+        /* TABEL */
+        .table-container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .table-container h5 {
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .table thead th {
+            background-color: #198754;
+            color: white;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
         .table td {
             vertical-align: middle;
+            font-size: 14px;
         }
 
-        .bukti-gambar {
-            width: 65px;
-            height: 65px;
-            object-fit: cover;
-            border-radius: 8px;
-            border: 1px solid #ddd;
+        .table-responsive {
+            overflow-x: auto;
         }
 
-        @media (max-width: 767px) {
+        /* TAMPILAN HP DAN TABLET */
+        @media (max-width: 768px) {
             .sidebar {
-                min-height: auto;
+                width: 100%;
+                height: auto;
+                position: relative;
+                padding: 15px;
+            }
+
+            .sidebar .logo {
+                margin-bottom: 15px;
+            }
+
+            .sidebar .logo i {
+                font-size: 32px;
+            }
+
+            .sidebar a {
+                display: inline-block;
+                padding: 9px 10px;
+                font-size: 13px;
+                margin-bottom: 3px;
+            }
+
+            .sidebar a i {
+                margin-right: 5px;
             }
 
             .content {
+                margin-left: 0;
+                padding: 15px;
+            }
+
+            .header {
+                padding: 15px;
+            }
+
+            .card-box {
                 padding: 15px;
             }
         }
@@ -226,10 +330,7 @@ foreach ($ringkasan_syahriah as $label_periode => $info) {
 
 <body>
 
-<div class="container-fluid">
-    <div class="row">
-
-        <!-- SIDEBAR KIRI -->
+ <!-- SIDEBAR KIRI -->
         <div class="col-md-2 sidebar p-3">
 
             <h5 class="text-center py-3">
@@ -248,7 +349,7 @@ foreach ($ringkasan_syahriah as $label_periode => $info) {
 
             <a href="pembayaran.php" class="nav-link d-flex align-items-center gap-3">
                 <i class="bi bi-wallet2 me-2"></i>
-                Lakukan Pembayaran
+                Data Santri
             </a>
 
             <hr>
@@ -262,354 +363,212 @@ foreach ($ringkasan_syahriah as $label_periode => $info) {
             </a>
 
         </div>
+<!-- KONTEN DASHBOARD -->
+<div class="content">
 
-        <!-- KONTEN UTAMA -->
-        <div class="col-md-10 content">
+    <!-- HEADER -->
+   <div class="header">
 
-            <!-- HEADER -->
-            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center">
 
-                <div>
-                    <h3 class="fw-bold mb-1">Dashboard</h3>
+        <h4>Dashboard Admin</h4>
 
-                    <p class="text-muted mb-0">
-                        Selamat datang di Aplikasi Pembayaran Pesantren
-                    </p>
-                </div>
-
-                <span class="badge bg-success p-2 mt-2">
-                    <i class="bi bi-person-circle me-1"></i>
-                    <?= aman($nama); ?>
-                </span>
-
-            </div>
-
-            <!-- NOTIFIKASI -->
-            <?php if (!empty($pesan)): ?>
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    <i class="bi bi-check-circle-fill me-2"></i>
-                    <strong><?= aman($pesan); ?></strong>
-
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            <?php endif; ?>
-
-            <?php if (!empty($pesan_sukses)): ?>
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    <i class="bi bi-check-circle-fill me-2"></i>
-                    <?= aman($pesan_sukses); ?>
-
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            <?php endif; ?>
-
-            <?php if (!empty($pesan_gagal)): ?>
-                <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                    <i class="bi bi-exclamation-circle-fill me-2"></i>
-                    <?= aman($pesan_gagal); ?>
-
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            <?php endif; ?>
-
-            <!-- PESAN SAMBUTAN -->
-            <div class="alert alert-success">
-                <i class="bi bi-info-circle me-2"></i>
-                Selamat datang, <strong><?= aman($nama); ?></strong>.
-                Silakan periksa informasi pembayaran syahriah kamu.
-            </div>
-
-            <!-- NOMINAL SYAHRIAH -->
-            <div class="card card-box mb-4">
-                <div class="card-body d-flex align-items-center">
-
-                    <div class="me-3 text-success fs-1">
-                        <i class="bi bi-wallet2"></i>
-                    </div>
-
-                    <div>
-                        <h6 class="text-muted mb-1">
-                            Nominal Syahriah per Bulan
-                        </h6>
-
-                        <h4 class="fw-bold mb-0">
-                            <?= rupiah($tagihan_bulanan); ?>
-                        </h4>
-                    </div>
-
-                </div>
-            </div>
-
-            <!-- INFORMASI PEMBAYARAN -->
-            <div class="card card-box mb-4">
-
-                <div class="card-header bg-white p-3">
-                    <h5 class="fw-bold mb-0">
-                        <i class="bi bi-calendar3 text-success me-2"></i>
-                        Informasi Pembayaran Syahriah
-                    </h5>
-                </div>
-
-                <div class="card-body">
-
-                    <div class="table-responsive">
-
-                        <table class="table table-hover align-middle">
-
-                            <thead class="table-success">
-                                <tr>
-                                    <th>No</th>
-                                    <th>Periode</th>
-                                    <th>Tagihan</th>
-                                    <th>Sudah Dibayar</th>
-                                    <th>Kekurangan</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-
-                            <tbody>
-
-                            <?php if (!empty($ringkasan_syahriah)): ?>
-
-                                <?php $no_info = 1; ?>
-
-                                <?php foreach ($ringkasan_syahriah as $label_periode => $info): ?>
-
-                                    <?php
-                                    if ($info['status_kode'] === 'lunas') {
-                                        $badge_info = 'bg-success';
-                                    } elseif ($info['status_kode'] === 'nyicil') {
-                                        $badge_info = 'bg-info text-dark';
-                                    } else {
-                                        $badge_info = 'bg-secondary';
-                                    }
-                                    ?>
-
-                                    <tr>
-                                        <td><?= $no_info++; ?></td>
-
-                                        <td class="fw-semibold">
-                                            <?= aman($label_periode); ?>
-                                        </td>
-
-                                        <td>
-                                            <?= rupiah($tagihan_bulanan); ?>
-                                        </td>
-
-                                        <td class="fw-semi">
-                                            <?= rupiah($info['dibayar']); ?>
-                                        </td>
-
-                                        <td class="<?= $info['kekurangan'] > 0 ?> fw-semi">
-                                            <?= rupiah($info['kekurangan']); ?>
-                                        </td>
-
-                                        <td>
-                                            <span class="badge <?= $badge_info; ?>">
-                                                <?= aman($info['status_teks']); ?>
-                                            </span>
-                                        </td>
-                                    </tr>
-
-                                <?php endforeach; ?>
-
-                            <?php else: ?>
-
-                                <tr>
-                                    <td colspan="6" class="text-center text-muted py-4">
-                                        Belum ada data pembayaran syahriah.
-                                    </td>
-                                </tr>
-
-                            <?php endif; ?>
-
-                            </tbody>
-
-                        </table>
-
-                    </div>
-
-                </div>
-            </div>
-
-            <!-- RIWAYAT PEMBAYARAN TERBARU -->
-            <div class="card card-box">
-
-                <div class="card-header bg-white p-3">
-                    <h5 class="fw-bold mb-0">
-                        <i class="bi bi-receipt text-success me-2"></i>
-                        Riwayat Pembayaran Terbaru
-                    </h5>
-                </div>
-
-                <div class="card-body">
-
-                    <div class="table-responsive">
-
-                        <table class="table table-hover align-middle">
-
-                            <thead class="table-success">
-                                <tr>
-                                    <th>No</th>
-                                    <th>Nama Santri</th>
-                                    <th>Periode</th>
-                                    <th>Jumlah Bayar</th>
-                                    <th>Tanggal Bayar</th>
-                                    <th>Metode</th>
-                                    <th>Bukti Pembayaran</th>
-                                    <th>Status</th>
-                                    <th>Aksi</th>
-                                </tr>
-                            </thead>
-
-                            <tbody>
-
-                            <?php if (count($data_pembayaran) > 0): ?>
-
-                                <?php $no = 1; ?>
-
-                                <?php foreach (array_slice($data_pembayaran, 0, 5) as $data): ?>
-
-                                    <?php
-                                    $tahun_data = !empty($data['tanggal_bayar'])
-                                        ? date('Y', strtotime($data['tanggal_bayar']))
-                                        : date('Y');
-
-                                    $periode_data = trim((string)($data['periode'] ?? ''));
-
-                                    $label_data = $periode_data !== ''
-                                        ? $periode_data . ' ' . $tahun_data
-                                        : $tahun_data;
-
-                                    $kekurangan_riwayat = $ringkasan_syahriah[$label_data]['kekurangan']
-                                        ?? $tagihan_bulanan;
-
-                                    $status_tampil = statusRiwayat($data['status'] ?? '');
-
-                                    // Mengambil lokasi bukti transfer
-$bukti = trim((string)($data['bukti_transfer'] ?? ''));
-
-// Memeriksa lokasi file
-$lokasi_bukti = __DIR__ . '/' . $bukti;
-
-// Mengambil metode pembayaran
-$metode = strtolower(trim(
-    (string)($data['metode_pembayaran'] ?? '')
-));
-                                    ?>
-
-                                    <tr>
-
-                                        <td><?= $no++; ?></td>
-
-                                        <td>
-                                            <?= aman($data['nama_santri'] ?? '-'); ?>
-                                        </td>
-
-                                        <td>
-                                            <?= aman($data['periode'] ?? '-'); ?>
-                                        </td>
-
-                                        <td>
-                                            <?= rupiah($data['jumlah_bayar'] ?? 0); ?>
-                                        </td>
-
-                                        
-
-                                        <td>
-                                            <?= !empty($data['tanggal_bayar'])
-                                                ? date('d-m-Y', strtotime($data['tanggal_bayar']))
-                                                : '-'; ?>
-                                        </td>
-
-                                        <td>
-                                            <?= ucfirst(aman($metode)); ?>
-                                        </td>
-
-                                       
-<td>
-    <?php if (
-        $metode === 'transfer' &&
-        !empty($bukti) &&
-        is_file($lokasi_bukti)
-    ): ?>
-
-        <a href="<?= aman($bukti); ?>"
-           target="_blank"
-           title="Lihat bukti pembayaran">
-
-            <img src="<?= aman($bukti); ?>"
-                 alt="Bukti Transfer"
-                 class="bukti-gambar">
-        </a>
-
-    <?php else: ?>
-
-        <span class="text-danger">
-            Bukti tidak tersedia
+        <span class="badge bg-success p-2 ms-auto">
+            <i class="bi bi-person-circle me-1"></i>
+            <?= amanDashboard($nama_admin); ?>
         </span>
 
-    <?php endif; ?>
-</td>
+    </div>
+
+    <p>Selamat datang di halaman administrator Syahriah Pesantren.</p>
+
+</div>
+
+   
 
 
-                                        <td>
-                                            <span class="badge <?= $status_tampil['badge']; ?>">
-                                                <?= aman($status_tampil['teks']); ?>
-                                            </span>
-                                        </td>
+    <!--KARTU RINGKASAN -->
+    <div class="row g-3 mb-4">
 
-                                        <td>
-                                            <form action="proses-hapus.php"
-                                                  method="POST"
-                                                  onsubmit="return confirm('Yakin ingin menghapus pembayaran ini?');">
+        <!-- TOTAL SANTRI -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card-box">
+                <div class="icon-box bg-primary-subtle text-primary">
+                    <i class="bi bi-people-fill"></i>
+                </div>
 
-                                                <input type="hidden"
-                                                       name="id_pembayaran"
-                                                       value="<?= (int)$data['id_pembayaran']; ?>">
+                <h6>Total Santri</h6>
+                <h3><?= amanDashboard($totalSantri); ?></h3>
+                <small>Seluruh santri terdaftar</small>
+            </div>
+        </div>
 
-                                                <button type="submit" class="btn btn-danger btn-sm">
-                                                    
-                                                    Hapus
-                                                </button>
 
-                                            </form>
-                                        </td>
+        <!-- PEMBAYARAN DISETUJUI -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card-box">
+                <div class="icon-box bg-success-subtle text-success">
+                    <i class="bi bi-check-circle-fill"></i>
+                </div>
 
-                                    </tr>
+                <h6>Pembayaran Disetujui</h6>
+                <h3><?= amanDashboard($totalDisetujui); ?></h3>
+                <small><?= rupiahDashboard($nominalDisetujui); ?></small>
+            </div>
+        </div>
 
-                                <?php endforeach; ?>
+
+        <!-- MENUNGGU VERIFIKASI -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card-box">
+                <div class="icon-box bg-warning-subtle text-warning">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+
+                <h6>Menunggu Verifikasi</h6>
+                <h3><?= amanDashboard($totalMenunggu); ?></h3>
+                <small>Pembayaran belum diperiksa</small>
+            </div>
+        </div>
+
+
+        <!-- PEMBAYARAN DITOLAK -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card-box">
+                <div class="icon-box bg-danger-subtle text-danger">
+                    <i class="bi bi-x-circle-fill"></i>
+                </div>
+
+                <h6>Pembayaran Ditolak</h6>
+                <h3><?= amanDashboard($totalDitolak); ?></h3>
+                <small>Pembayaran tidak disetujui</small>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!--RIWAYAT PEMBAYARAN-->
+    <div class="table-container">
+
+        <h5>
+            <i class="bi bi-receipt me-2 text-success"></i>
+            Riwayat Pembayaran Terbaru
+        </h5>
+
+        <div class="table-responsive">
+
+            <table class="table table-bordered table-hover align-middle">
+
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Nama Santri</th>
+                        <th>Periode</th>
+                        <th>Jumlah Bayar</th>
+                        <th>Tanggal Bayar</th>
+                        <th>Metode</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <?php
+                    $no = 1;
+
+                    if (mysqli_num_rows($queryRiwayat) > 0):
+                        while ($data = mysqli_fetch_assoc($queryRiwayat)):
+                    ?>
+
+                    <tr>
+                        <td><?= $no++; ?></td>
+
+                        <td>
+                            <?= amanDashboard($data['nama_santri']); ?>
+                        </td>
+
+                        <td>
+                            <?= amanDashboard($data['periode']); ?>
+                        </td>
+
+                        <td>
+                            <?= rupiahDashboard($data['jumlah_bayar']); ?>
+                        </td>
+
+                        <td>
+                            <?= date('d-m-Y', strtotime($data['tanggal_bayar'])); ?>
+                        </td>
+
+                        <td>
+                            <?= amanDashboard($data['metode_pembayaran']); ?>
+                        </td>
+
+                        <td>
+                            <?php if ($data['status'] === 'disetujui'): ?>
+
+                                <span class="badge bg-success">
+                                    Disetujui
+                                </span>
+
+                            <?php elseif ($data['status'] === 'menunggu'): ?>
+
+                                <span class="badge bg-warning text-dark">
+                                    Menunggu
+                                </span>
+
+                            <?php elseif ($data['status'] === 'ditolak'): ?>
+
+                                <span class="badge bg-danger">
+                                    Ditolak
+                                </span>
 
                             <?php else: ?>
 
-                                <tr>
-                                    <td colspan="10" class="text-center text-muted py-4">
-                                        <i class="bi bi-inbox fs-2 d-block mb-2"></i>
-                                        Belum ada data pembayaran.
-                                    </td>
-                                </tr>
+                                <span class="badge bg-secondary">
+                                    <?= amanDashboard($data['status']); ?>
+                                </span>
 
                             <?php endif; ?>
+                        </td>
 
-                            </tbody>
+                        <td>
+                            <a
+                                href="review-pembayaran.php?id=<?= (int) $data['id_pembayaran']; ?>"
+                                class="btn btn-info btn-sm text-white"
+                            >
+                                Review
+                            </a>
+                        </td>
+                    </tr>
 
-                        </table>
+                    <?php
+                        endwhile;
+                    else:
+                    ?>
 
-                    </div>
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">
+                            <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                            Belum ada riwayat pembayaran.
+                        </td>
+                    </tr>
 
-                    <a href="riwayat-pembayaran.php" class="btn btn-success btn-sm">
-                        Lihat Semua Riwayat
-                        <i class="bi bi-arrow-right ms-1"></i>
-                    </a>
+                    <?php endif; ?>
 
-                </div>
-            </div>
+                </tbody>
+
+            </table>
 
         </div>
+
     </div>
+
 </div>
 
-<!-- Bootstrap JS -->
+
+<!-- Bootstrap JavaScript -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>

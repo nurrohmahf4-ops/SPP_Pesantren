@@ -560,7 +560,7 @@ $metode = strtolower(trim(
                                         </td>
 
                                         <td>
-                                            <form action="proses-hapus.php"
+                                            <form action="../proses-hapus.php"
                                                   method="POST"
                                                   onsubmit="return confirm('Yakin ingin menghapus pembayaran ini?');">
 

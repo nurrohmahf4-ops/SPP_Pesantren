@@ -26,11 +26,11 @@ $result = mysqli_query($koneksi, $query);
 // Memeriksa hasil penghapusan
 if ($result) {
     $_SESSION['pesan-sukses'] = "Data pembayaran berhasil dihapus";
-    header("Location: dashboard.php");
+    header("Location: santri/dashboard.php");
     exit();
 } else {
     $_SESSION['pesan-gagal'] = "Gagal menghapus data pembayaran";
-    header("Location: dashboard.php");
+    header("Location: santri/dashboard.php");
     exit();
 }
 ?>
