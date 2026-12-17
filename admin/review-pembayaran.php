@@ -1,506 +1,412 @@
-
 <?php
 session_start();
 require '../config.php';
 
-if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
+// Memeriksa hak akses admin
+if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'admin') {
     header("Location: ../login.php");
     exit();
 }
 
+$nama_admin = $_SESSION['nama_lengkap'] ?? 'Admin';
+
+// Mengambil ID pembayaran
 $id_pembayaran = (int)($_GET['id'] ?? 0);
 
 if ($id_pembayaran <= 0) {
     die("ID pembayaran tidak valid.");
 }
 
+// Mengambil data pembayaran
 $query = "SELECT * FROM log_pembayaran WHERE id_pembayaran = ?";
 $stmt = mysqli_prepare($koneksi, $query);
+
+if (!$stmt) {
+    die("Gagal menyiapkan query: " . mysqli_error($koneksi));
+}
+
 mysqli_stmt_bind_param($stmt, "i", $id_pembayaran);
 mysqli_stmt_execute($stmt);
 
 $result = mysqli_stmt_get_result($stmt);
 $data = mysqli_fetch_assoc($result);
+
 mysqli_stmt_close($stmt);
 
 if (!$data) {
     die("Data pembayaran tidak ditemukan.");
 }
 
+// Fungsi keamanan
 function aman($value) {
-    return htmlspecialchars($value ?? '', ENT_QUOTES, 'UTF-8');
+    return htmlspecialchars((string)($value ?? ''), ENT_QUOTES, 'UTF-8');
 }
 
+// Format rupiah
 function rupiah($angka) {
     return 'Rp ' . number_format((float)$angka, 0, ',', '.');
 }
 
-$status = strtolower($data['status'] ?? 'menunggu');
+// Status pembayaran
+$status = strtolower(trim($data['status'] ?? 'menunggu'));
 
 $statusClass = [
-    'menunggu' => 'pending',
-    'disetujui' => 'approved',
-    'ditolak' => 'rejected'
+    'menunggu' => 'bg-warning text-dark',
+    'disetujui' => 'bg-success',
+    'ditolak' => 'bg-danger'
 ];
 
-$class = $statusClass[$status] ?? 'pending';
+$class = $statusClass[$status] ?? 'bg-secondary';
 
-$namaFile = $data['bukti_transfer'] ?? '';
-
-$fileBukti = '../santri/' . ltrim($namaFile, '/');
+// Lokasi bukti transfer
+$namaFile = trim((string)($data['bukti_transfer'] ?? ''));
 
 $lokasiFile = dirname(__DIR__) . '/santri/' . ltrim($namaFile, '/');
+$urlFile = '../santri/' . ltrim($namaFile, '/');
+
+$buktiAda = !empty($namaFile) && is_file($lokasiFile);
 ?>
 
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Review Pembayaran</title>
+    <title>Review Pembayaran - Admin</title>
 
-<style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
-body {
-    font-family: 'Segoe UI', Arial, sans-serif;
-    background: #f4f7f6;
-    color: #263b35;
-}
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
-.sidebar {
-    position: fixed;
-    width: 240px;
-    height: 100vh;
-    background: #124b3a;
-    color: white;
-    padding: 28px 20px;
-}
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
 
-.logo {
-    font-size: 21px;
-    font-weight: 700;
-    margin-bottom: 8px;
-}
-
-.logo-sub {
-    font-size: 12px;
-    color: #b9d8ca;
-    margin-bottom: 40px;
-}
-
-.menu-title {
-    font-size: 11px;
-    color: #a9cabb;
-    margin-bottom: 14px;
-    letter-spacing: 1px;
-}
-
-.menu a {
-    display: block;
-    color: #d8ebe2;
-    text-decoration: none;
-    padding: 13px 15px;
-    border-radius: 9px;
-    margin-bottom: 8px;
-    font-size: 14px;
-}
-
-.menu a.active,
-.menu a:hover {
-    background: #24775a;
-    color: white;
-}
-
-.main {
-    margin-left: 240px;
-    padding: 35px;
-}
-
-.topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 30px;
-}
-
-.topbar h1 {
-    font-size: 25px;
-    color: #183d30;
-}
-
-.topbar p {
-    color: #82918b;
-    font-size: 13px;
-    margin-top: 6px;
-}
-
-.admin {
-    background: white;
-    padding: 11px 17px;
-    border-radius: 10px;
-    font-size: 13px;
-    box-shadow: 0 3px 12px #00000008;
-}
-
-.card {
-    background: white;
-    border-radius: 15px;
-    padding: 25px;
-    margin-bottom: 22px;
-    box-shadow: 0 4px 18px #183d300a;
-}
-
-.card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 22px;
-}
-
-.card-header h2 {
-    font-size: 17px;
-}
-
-.badge {
-    padding: 7px 13px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.pending {
-    background: #fff3d6;
-    color: #a56b00;
-}
-
-.approved {
-    background: #d9f5e5;
-    color: #16834c;
-}
-
-.rejected {
-    background: #ffe1e1;
-    color: #c43838;
-}
-
-.info-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 18px;
-}
-
-.info-item {
-    background: #f7faf8;
-    padding: 16px;
-    border-radius: 10px;
-    border: 1px solid #edf2ef;
-}
-
-.info-item span {
-    display: block;
-    color: #85938d;
-    font-size: 12px;
-    margin-bottom: 8px;
-}
-
-.info-item strong {
-    font-size: 15px;
-    color: #254638;
-}
-
-.amount {
-    color: #16834c !important;
-    font-size: 20px !important;
-}
-
-.proof-container {
-    background: #f7faf8;
-    border: 1px dashed #cbd9d1;
-    border-radius: 12px;
-    padding: 20px;
-    text-align: center;
-}
-
-.proof-container img {
-    max-width: 100%;
-    max-height: 400px;
-    object-fit: contain;
-    border-radius: 9px;
-}
-
-.no-proof {
-    color: #89968f;
-    padding: 35px 10px;
-    font-size: 14px;
-}
-
-label {
-    display: block;
-    font-weight: 600;
-    font-size: 13px;
-    margin-bottom: 9px;
-    margin-top: 18px;
-}
-
-select, textarea {
-    width: 100%;
-    padding: 13px 14px;
-    border: 1px solid #dce5df;
-    border-radius: 9px;
-    font-size: 14px;
-    font-family: inherit;
-    outline: none;
-    background: white;
-}
-
-select:focus, textarea:focus {
-    border-color: #198754;
-    box-shadow: 0 0 0 3px #19875418;
-}
-
-textarea {
-    resize: vertical;
-}
-
-.button-group {
-    display: flex;
-    gap: 12px;
-    margin-top: 25px;
-}
-
-.btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 12px 20px;
-    border-radius: 9px;
-    border: none;
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: .2s;
-}
-
-.btn-save {
-    background: #198754;
-    color: white;
-    flex: 1;
-}
-
-.btn-save:hover {
-    background: #126b41;
-}
-
-.btn-back {
-    background: #edf2ef;
-    color: #43574d;
-}
-
-.btn-back:hover {
-    background: #dfe9e3;
-}
-
-@media(max-width: 800px) {
-    .sidebar {
-        position: relative;
-        width: 100%;
-        height: auto;
-    }
-
-    .logo-sub {
-        margin-bottom: 18px;
-    }
-
-    .main {
-        margin-left: 0;
-        padding: 20px 15px;
-    }
-
-    .info-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .topbar {
-        align-items: flex-start;
-        gap: 15px;
-        flex-direction: column;
-    }
-}
-
-@media(max-width: 450px) {
-    .button-group {
-        flex-direction: column;
-    }
-}
-</style>
 </head>
 
-<body>
+<body class="bg-light">
 
-<aside class="sidebar">
-    <div class="logo">SYAHRIAH</div>
-    <div class="logo-sub">Sistem Pembayaran Pesantren</div>
+<div class="d-flex min-vh-100">
 
-    <div class="menu-title">MENU ADMIN</div>
+    <!-- SIDEBAR -->
+    <aside class="bg-success text-white p-3 d-flex flex-column flex-shrink-0"
+           style="width:250px;">
 
-    <nav class="menu">
-        <a href="dashboard.php">Dashboard</a>
-        <a href="dashboard.php" class="active">Review Pembayaran</a>
-    </nav>
-</aside>
+        <div class="text-center py-3 mb-3">
 
-<main class="main">
+            <h5 class="text-center py-3 fw-bold">
+                <i class="fa-solid fa-mosque"></i>
+                SYAHRIAH PESANTREN
+            </h5>
 
-    <div class="topbar">
-        <div>
-            <h1>Review Pembayaran</h1>
-            <p>Periksa dan validasi pembayaran santri.</p>
-        </div>
-
-        <div class="admin">Admin</div>
-    </div>
-
-    <section class="card">
-
-        <div class="card-header">
-            <h2>Informasi Pembayaran</h2>
-
-            <span class="badge <?= aman($class); ?>">
-                <?= ucfirst(aman($status)); ?>
-            </span>
-        </div>
-
-        <div class="info-grid">
-
-            <div class="info-item">
-                <span>Nama Santri</span>
-                <strong><?= aman($data['nama_santri']); ?></strong>
-            </div>
-
-            <div class="info-item">
-                <span>Periode Pembayaran</span>
-                <strong><?= aman($data['periode']); ?></strong>
-            </div>
-
-            <div class="info-item">
-                <span>Tanggal Pembayaran</span>
-                <strong><?= aman($data['tanggal_bayar']); ?></strong>
-            </div>
-
-            <div class="info-item">
-                <span>Metode Pembayaran</span>
-                <strong><?= aman($data['metode_pembayaran']); ?></strong>
-            </div>
-
-            <div class="info-item">
-                <span>Jumlah Pembayaran</span>
-                <strong class="amount">
-                    <?= rupiah($data['jumlah_bayar']); ?>
-                </strong>
-            </div>
-
-            <div class="info-item">
-                <span>ID Pembayaran</span>
-                <strong>#<?= (int)$data['id_pembayaran']; ?></strong>
-            </div>
+            <small class="text-white-50">
+                Sistem Pembayaran Pesantren
+            </small>
 
         </div>
 
-    </section>
+        <hr>
 
-    <section class="card">
+        <small class="text-white-50 mb-3">
+            MENU UTAMA
+        </small>
 
-        <div class="card-header">
-            <h2>Bukti Pembayaran</h2>
-        </div>
+        <a href="dashboard.php"
+           class="text-white text-decoration-none rounded p-3 mb-2">
 
-        <div class="proof-container">
+            <i class="bi bi-speedometer2 me-2"></i>
+            Dashboard
 
-            <?php if (!empty($namaFile) && is_file($lokasiFile)): ?>
+        </a>
 
-                <img
-                    src="<?= aman($fileBukti); ?>"
-                    alt="Bukti pembayaran"
-                >
+        <a href="dashboard.php"
+           class="text-white text-decoration-none rounded p-3 mb-2 bg-white bg-opacity-25">
 
-            <?php else: ?>
+            <i class="bi bi-wallet2 me-2"></i>
+            Review Pembayaran
 
-                <div class="no-proof">
-                    Bukti pembayaran belum tersedia.
+        </a>
+
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <main class="flex-grow-1 p-3 p-md-4 overflow-hidden">
+
+        <!-- HEADER -->
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+
+            <div class="card-body p-4">
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                    <div>
+                        <h4 class="fw-bold mb-1">
+                            Review Pembayaran
+                        </h4>
+
+                        <p class="text-muted mb-0">
+                            Periksa dan validasi pembayaran syahriah santri.
+                        </p>
+                    </div>
+
+                    <span class="badge bg-success rounded-pill p-2">
+                        <i class="bi bi-person-circle me-1"></i>
+                        <?= aman($nama_admin); ?>
+                    </span>
+
                 </div>
 
-            <?php endif; ?>
+            </div>
 
         </div>
 
-    </section>
+        <!-- INFORMASI PEMBAYARAN -->
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
 
-    <section class="card">
+            <div class="card-body p-4">
 
-        <div class="card-header">
-            <h2>Validasi Pembayaran</h2>
-        </div>
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
 
-        <form action="proses-review.php" method="POST">
+                    <h5 class="fw-bold text-success mb-0">
+                        <i class="bi bi-receipt me-2"></i>
+                        Informasi Pembayaran
+                    </h5>
 
-            <input
-                type="hidden"
-                name="id_pembayaran"
-                value="<?= (int)$data['id_pembayaran']; ?>"
-            >
+                </div>
 
-            <label for="status">Status Pembayaran</label>
+                <div class="row g-3">
 
-            <select name="status" id="status" required>
-                <option value="menunggu"
-                    <?= $status == 'menunggu' ? 'selected' : ''; ?>>
-                    Menunggu
-                </option>
+                    <div class="col-md-6">
+                        <div class="bg-light rounded-3 p-3 h-100">
+                            <small class="text-muted">
+                                Nama Santri
+                            </small>
 
-                <option value="disetujui"
-                    <?= $status == 'disetujui' ? 'selected' : ''; ?>>
-                    Disetujui
-                </option>
+                            <h6 class="fw-bold mt-2 mb-0">
+                                <?= aman($data['nama_santri']); ?>
+                            </h6>
+                        </div>
+                    </div>
 
-                <option value="ditolak"
-                    <?= $status == 'ditolak' ? 'selected' : ''; ?>>
-                    Ditolak
-                </option>
-            </select>
+                    <div class="col-md-6">
+                        <div class="bg-light rounded-3 p-3 h-100">
+                            <small class="text-muted">
+                                Periode Pembayaran
+                            </small>
 
-            <label for="catatan_admin">Catatan Admin</label>
+                            <h6 class="fw-bold mt-2 mb-0">
+                                <?= aman($data['periode']); ?>
+                            </h6>
+                        </div>
+                    </div>
 
-            <textarea
-                name="catatan_admin"
-                id="catatan_admin"
-                rows="4"
-                placeholder="Tambahkan catatan jika diperlukan..."
-            ><?= aman($data['catatan_admin'] ?? ''); ?></textarea>
+                    <div class="col-md-6">
+                        <div class="bg-light rounded-3 p-3 h-100">
+                            <small class="text-muted">
+                                Tanggal Pembayaran
+                            </small>
 
-            <div class="button-group">
+                            <h6 class="fw-bold mt-2 mb-0">
+                                <?= aman($data['tanggal_bayar']); ?>
+                            </h6>
+                        </div>
+                    </div>
 
-                <button type="submit" class="btn btn-save">
-                    Simpan Validasi
-                </button>
+                    <div class="col-md-6">
+                        <div class="bg-light rounded-3 p-3 h-100">
+                            <small class="text-muted">
+                                Metode Pembayaran
+                            </small>
 
-                <a href="dashboard.php" class="btn btn-back">
-                    Kembali
-                </a>
+                            <h6 class="fw-bold mt-2 mb-0">
+                                <?= aman($data['metode_pembayaran']); ?>
+                            </h6>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="bg-light rounded-3 p-3 h-100">
+                            <small class="text-muted">
+                                Jumlah Pembayaran
+                            </small>
+
+                            <h5 class="fw-bold text-success mt-2 mb-0">
+                                <?= rupiah($data['jumlah_bayar']); ?>
+                            </h5>     
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="bg-light rounded-3 p-3 h-100">
+                            <small class="text-muted d-block mt-2 mb-2">
+                                Status Pembayaran
+                            </small>
+                        <span class="badge <?= aman($class); ?> rounded-pill px-3 py-2">
+                        <?= ucfirst(aman($status)); ?>
+                    </span>
+
+                        </div>
+                    </div>
+
+
+                </div>
 
             </div>
 
-        </form>
+        </div>
 
-    </section>
+        <!-- BUKTI PEMBAYARAN -->
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
 
-</main>
+            <div class="card-body p-4">
+
+                <h5 class="fw-bold text-success mb-4">
+                    <i class="bi bi-image me-2"></i>
+                    Bukti Pembayaran
+                </h5>
+
+                <div class="bg-light border rounded-3 p-3 text-center">
+
+                    <?php if ($buktiAda): ?>
+
+                        <a href="<?= aman($urlFile); ?>" target="_blank">
+
+                            <img
+                                src="<?= aman($urlFile); ?>"
+                                alt="Bukti pembayaran"
+                                class="img-fluid rounded shadow-sm"
+                                style="max-height:250px;"
+                            >
+
+                        </a>
+
+                        <p class="text-muted small mt-3 mb-0">
+                            <i class="bi bi-zoom-in me-1"></i>
+                            Klik gambar untuk melihat ukuran penuh.
+                        </p>
+
+                    <?php else: ?>
+
+                        <div class="py-4">
+
+                            <i class="bi bi-image text-secondary display-4"></i>
+
+                            <h6 class="text-danger mt-3">
+                                Bukti pembayaran belum tersedia.
+                            </h6>
+
+                            <p class="text-muted mb-0">
+                                File tidak ditemukan atau bukti belum tersimpan.
+                            </p>
+
+                        </div>
+
+                    <?php endif; ?>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- FORM VALIDASI -->
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+
+            <div class="card-body p-4">
+
+                <h5 class="fw-bold text-success mb-4">
+                    <i class="bi bi-clipboard-check me-2"></i>
+                    Validasi Pembayaran
+                </h5>
+
+                <form action="proses-review.php" method="POST">
+
+                    <input
+                        type="hidden"
+                        name="id_pembayaran"
+                        value="<?= (int)$data['id_pembayaran']; ?>"
+                    >
+
+                    <div class="mb-3">
+
+                        <label for="status" class="form-label fw-semibold">
+                            Status Pembayaran
+                        </label>
+
+                        <select
+                            name="status"
+                            id="status"
+                            class="form-select"
+                            required>
+
+                            <option value="menunggu"
+                                <?= $status === 'menunggu' ? 'selected' : ''; ?>>
+                                Menunggu
+                            </option>
+
+                            <option value="disetujui"
+                                <?= $status === 'disetujui' ? 'selected' : ''; ?>>
+                                Disetujui
+                            </option>
+
+                            <option value="ditolak"
+                                <?= $status === 'ditolak' ? 'selected' : ''; ?>>
+                                Ditolak
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="mb-4">
+
+                        <label for="catatan_admin" class="form-label fw-semibold">
+                            Catatan Admin
+                        </label>
+
+                        <textarea
+                            name="catatan_admin"
+                            id="catatan_admin"
+                            class="form-control"
+                            rows="4"
+                            placeholder="Tuliskan catatan jika diperlukan..."
+                        ><?= aman($data['catatan_admin'] ?? ''); ?></textarea>
+
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+
+                        <button type="submit" class="btn btn-success px-4">
+
+                            <i class="bi bi-check-circle me-1"></i>
+                            Simpan Validasi
+
+                        </button>
+
+                        <a href="dashboard.php" class="btn btn-secondary px-4">
+
+                            <i class="bi bi-arrow-left me-1"></i>
+                            Kembali
+
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    
+    </main>
+
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 </html>
