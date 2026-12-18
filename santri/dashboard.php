@@ -74,9 +74,11 @@ $result = mysqli_query($koneksi, $sql);
 $data_pembayaran = [];
 $ringkasan_syahriah = [];
 
+$total_menunggu = 0;
+$total_ditolak = 0;
+
 if ($result) {
     while ($row = mysqli_fetch_assoc($result)) {
-        $data_pembayaran[] = $row;
 
         $tahun = !empty($row['tanggal_bayar'])
             ? date('Y', strtotime($row['tanggal_bayar']))
@@ -94,26 +96,30 @@ if ($result) {
             ];
         }
 
-        $status = strtolower(trim((string)($row['status'] ?? '')));
-        $nominal = (float)($row['jumlah_bayar'] ?? 0);
+       
+$status = strtolower(trim((string)($row['status'] ?? '')));
+$nominal = (float)($row['jumlah_bayar'] ?? 0);
 
-        // Pembayaran menunggu dan disetujui tetap dihitung.
-        // Pembayaran ditolak tidak dihitung.
-        if (in_array($status, [
-            'menunggu',
-            'disetujui',
-            'lunas',
-            'nyicil',
-            'menyicil',
-            'valid'
-        ], true)) {
-            $ringkasan_syahriah[$label_periode]['dibayar'] += $nominal;
-        } elseif ($data['status'] == 'menunggu') {
-            $total_menunggu++;
- 
-        } elseif ($data['status'] == 'ditolak') {
-            $total_ditolak++;
-        }
+// Pembayaran menunggu dan disetujui tetap dihitung.
+// Pembayaran ditolak tidak dihitung.
+if (in_array($status, [
+    'menunggu',
+    'disetujui',
+    'lunas',
+    'nyicil',
+    'menyicil',
+    'valid'
+], true)) {
+    $ringkasan_syahriah[$label_periode]['dibayar'] += $nominal;
+}
+
+// Menghitung jumlah pembayaran berdasarkan status
+if ($status === 'menunggu') {
+    $total_menunggu++;
+} elseif ($status === 'ditolak') {
+    $total_ditolak++;
+}
+
     }
 }
 
