@@ -80,6 +80,8 @@ $total_ditolak = 0;
 if ($result) {
     while ($row = mysqli_fetch_assoc($result)) {
 
+        $data_pembayaran[] = $row;
+
         $tahun = !empty($row['tanggal_bayar'])
             ? date('Y', strtotime($row['tanggal_bayar']))
             : date('Y');
