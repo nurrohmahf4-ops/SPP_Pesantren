@@ -203,28 +203,34 @@ mysqli_stmt_close($stmt);
                                     <?= ucfirst(aman($metode)); ?>
                                 </td>
 
-                                <td>
-                                    <?php if (
-                                        $metode === 'transfer' &&
-                                        !empty($bukti) &&
-                                        is_file($lokasi_bukti)
-                                    ): ?>
+                                <td class="text-center">
 
-                                        <a href="<?= aman($bukti); ?>" target="_blank">
-                                            <img
-                                                src="<?= aman($bukti); ?>"
-                                                alt="Bukti Pembayaran"
-                                                class="bukti-gambar">
-                                        </a>
+    <?php if ($metode === 'tunai'): ?>
 
-                                    <?php else: ?>
+        -
 
-                                        <span class="text-danger">
-                                            Bukti tidak tersedia
-                                        </span>
+    <?php elseif (
+        $metode === 'transfer' &&
+        !empty($bukti) &&
+        is_file($lokasi_bukti)
+    ): ?>
 
-                                    <?php endif; ?>
-                                </td>
+        <a href="<?= aman($bukti); ?>"
+           target="_blank"
+           title="Lihat bukti pembayaran">
+
+            <img src="<?= aman($bukti); ?>"
+                 alt="Bukti Transfer"
+                 class="bukti-gambar">
+        </a>
+
+    <?php else: ?>
+
+        -
+
+    <?php endif; ?>
+
+</td>
 
                                 <td>
                                     <span class="badge <?= $status['badge']; ?>">

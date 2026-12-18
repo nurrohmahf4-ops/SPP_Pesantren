@@ -347,11 +347,10 @@ if (!$queryRiwayat) {
                 Dashboard
             </a>
 
-            <a href="pembayaran.php" class="nav-link d-flex align-items-center gap-3">
-                <i class="bi bi-wallet2 me-2"></i>
-                Data Santri
+            <a href="data-santri.php" class="nav-link d-flex align-items-center gap-3">
+            <i class="bi bi-wallet2 me-2"></i>
+             Data Santri
             </a>
-
             <hr>
 
             <a href="../logout.php"
@@ -383,6 +382,29 @@ if (!$queryRiwayat) {
     <p>Selamat datang di halaman administrator Syahriah Pesantren.</p>
 
 </div>
+
+
+
+<!-- PEMBERITAHUAN PEMBAYARAN TUNAI -->
+<?php if (isset($_SESSION['pesan_tunai_admin'])): ?>
+
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+
+        <i class="bi bi-check-circle-fill me-2"></i>
+
+        <?= amanDashboard($_SESSION['pesan_tunai_admin']); ?>
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert">
+        </button>
+
+    </div>
+
+    <?php unset($_SESSION['pesan_tunai_admin']); ?>
+
+<?php endif; ?>
+
 
    
 
@@ -534,13 +556,16 @@ if (!$queryRiwayat) {
                         </td>
 
                         <td>
-                            <a
-                                href="review-pembayaran.php?id=<?= (int) $data['id_pembayaran']; ?>"
-                                class="btn btn-info btn-sm text-white"
-                            >
-                                Review
-                            </a>
-                        </td>
+    <?php if (strtolower(trim($data['metode_pembayaran'] ?? '')) === 'tunai'): ?>
+        -
+    <?php else: ?>
+        <a href="review-pembayaran.php?id=<?= (int)$data['id_pembayaran']; ?>"
+        
+           class="btn btn-info text-white">
+            Review
+        </a>
+    <?php endif; ?>
+</td>
                     </tr>
 
                     <?php

@@ -527,8 +527,13 @@ $metode = strtolower(trim(
                                         </td>
 
                                        
-<td>
-    <?php if (
+<td class="text-center">
+
+    <?php if ($metode === 'tunai'): ?>
+
+        -
+
+    <?php elseif (
         $metode === 'transfer' &&
         !empty($bukti) &&
         is_file($lokasi_bukti)
@@ -545,11 +550,10 @@ $metode = strtolower(trim(
 
     <?php else: ?>
 
-        <span class="text-danger">
-            Bukti tidak tersedia
-        </span>
+        -
 
     <?php endif; ?>
+
 </td>
 
 

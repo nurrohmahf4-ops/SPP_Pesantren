@@ -101,10 +101,6 @@ $buktiAda = !empty($namaFile) && is_file($lokasiFile);
                 SYAHRIAH PESANTREN
             </h5>
 
-            <small class="text-white-50">
-                Sistem Pembayaran Pesantren
-            </small>
-
         </div>
 
         <hr>
@@ -241,7 +237,7 @@ $buktiAda = !empty($namaFile) && is_file($lokasiFile);
                     <div class="col-md-6">
                         <div class="bg-light rounded-3 p-3 h-100">
                             <small class="text-muted d-block mt-2 mb-2">
-                                Status Pembayaran
+                                Status Validasi
                             </small>
                         <span class="badge <?= aman($class); ?> rounded-pill px-3 py-2">
                         <?= ucfirst(aman($status)); ?>
@@ -332,7 +328,7 @@ $buktiAda = !empty($namaFile) && is_file($lokasiFile);
                     <div class="mb-3">
 
                         <label for="status" class="form-label fw-semibold">
-                            Status Pembayaran
+                            Status Validasi
                         </label>
 
                         <select
@@ -360,21 +356,7 @@ $buktiAda = !empty($namaFile) && is_file($lokasiFile);
 
                     </div>
 
-                    <div class="mb-4">
-
-                        <label for="catatan_admin" class="form-label fw-semibold">
-                            Catatan Admin
-                        </label>
-
-                        <textarea
-                            name="catatan_admin"
-                            id="catatan_admin"
-                            class="form-control"
-                            rows="4"
-                            placeholder="Tuliskan catatan jika diperlukan..."
-                        ><?= aman($data['catatan_admin'] ?? ''); ?></textarea>
-
-                    </div>
+                   
 
                     <div class="d-flex flex-wrap gap-2">
 
