@@ -4,13 +4,13 @@ require '../config.php';
 
 // Memeriksa login
 if (!isset($_SESSION['user_id'])) {
-    header("Location: ../login.php");
+    header("Location: ../index.php");
     exit;
 }
 
 // Memeriksa hak akses
 if ($_SESSION['role'] !== 'santri/walisantri') {
-    header("Location: ../login.php");
+    header("Location: ../index.php");
     exit;
 }
 
