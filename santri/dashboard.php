@@ -343,6 +343,9 @@ foreach ($ringkasan_syahriah as $label_periode => $info) {
                         <h4 class="fw-bold mb-0">
                             <?= rupiah($tagihan_bulanan); ?>
                         </h4>
+                        <h5 class="text-muted fs-6 mb-1 mt-2">
+                            NB : Batas pembayaran SPP maksimal dibayar akhir bulan
+                        </h5>
                     </div>
 
                 </div>
